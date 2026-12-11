@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Waste Management Tracking System{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>My Requests</h1>
+        <a class="btn" href="{{ url_for('request_new') }}">+ New Request</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card stat-pending">
+            <span class="stat-label">Pending</span>
+            <span class="stat-value">{{ counts['Pending'] }}</span>
+        </div>
+        <div class="stat-card stat-in-progress">
+            <span class="stat-label">In Progress</span>
+            <span class="stat-value">{{ counts['In Progress'] }}</span>
+        </div>
+        <div class="stat-card stat-collected">
+            <span class="stat-label">Collected</span>
+            <span class="stat-value">{{ counts['Collected'] }}</span>
+        </div>
+    </div>
+
+    {% if requests %}
+        <div class="table-wrap">
+            <table class="requests-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Waste Type</th>
+                        <th>Area</th>
+                        <th>Preferred Date</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in requests %}
+                        <tr>
+                            <td>#{{ req['id'] }}</td>
+                            <td>{{ req['waste_type'] }}</td>
+                            <td>{{ req['area'] }}</td>
+                            <td>{{ req['preferred_date'] or 'Not specified' }}</td>
+                            <td>
+                                <span class="status-badge status-{{ req['status']|lower|replace(' ', '-') }}">
+                                    {{ req['status'] }}
+                                </span>
+                            </td>
+                            <td>{{ req['created_at'] }}</td>
+                            <td class="actions-cell">
+                                <a class="link-btn" href="{{ url_for('request_detail', request_id=req['id']) }}">View</a>
+                                {% if req['status'] == 'Pending' %}
+                                    <form method="post" action="{{ url_for('cancel_request', request_id=req['id']) }}" class="inline-form">
+                                        <button type="submit" class="btn-link-danger" onclick="return confirm('Cancel this request?');">Cancel</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p><strong>No pickup requests yet!</strong></p>
+            <p>Ready to schedule your first waste collection? Submit a request and track it right here.</p>
+            <p class="empty-state-action">
+                <a class="btn" href="{{ url_for('request_new') }}">Create First Request</a>
+            </p>
+        </div>
+    {% endif %}
+{% endblock %}

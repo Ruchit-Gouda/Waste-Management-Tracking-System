@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Waste Management Tracking System{% endblock %}
+
+{% block content %}
+    <h1>Waste Management Tracking System</h1>
+    {% if session.get('user_id') %}
+        <p>Hello, <strong>{{ session.get('name') }}</strong>. You are signed in as <strong>{{ session.get('role') }}</strong>.</p>
+        <p class="home-actions">
+            {% if session.get('role') == 'admin' %}
+                <a class="btn" href="{{ url_for('admin_panel') }}">Admin Panel</a>
+            {% endif %}
+            <a class="btn {% if session.get('role') == 'admin' %}btn-secondary{% endif %}" href="{{ url_for('dashboard') }}">My Dashboard</a>
+            <a class="btn btn-secondary" href="{{ url_for('request_new') }}">New Request</a>
+        </p>
+    {% else %}
+        <p>Track waste collection requests and stay updated on pickup status.</p>
+        <p class="home-actions">
+            <a class="btn" href="{{ url_for('login') }}">Login</a>
+            <a class="btn btn-secondary" href="{{ url_for('register') }}">Register</a>
+            <a class="btn btn-outline" href="{{ url_for('tips') }}">Recycling Tips</a>
+        </p>
+    {% endif %}
+{% endblock %}

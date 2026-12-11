@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Panel - Waste Management Tracking System{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Admin Panel</h1>
+    </div>
+
+    <div class="stats-grid admin-stats-grid">
+        <div class="stat-card stat-citizens">
+            <span class="stat-label">Citizens</span>
+            <span class="stat-value">{{ citizen_count }}</span>
+        </div>
+        <div class="stat-card stat-pending">
+            <span class="stat-label">Pending</span>
+            <span class="stat-value">{{ status_counts['Pending'] }}</span>
+        </div>
+        <div class="stat-card stat-in-progress">
+            <span class="stat-label">In Progress</span>
+            <span class="stat-value">{{ status_counts['In Progress'] }}</span>
+        </div>
+        <div class="stat-card stat-collected">
+            <span class="stat-label">Collected</span>
+            <span class="stat-value">{{ status_counts['Collected'] }}</span>
+        </div>
+    </div>
+
+    <section class="top-areas-section">
+        <h2>Top 5 Areas by Requests</h2>
+        {% if top_areas %}
+            <ol class="areas-list">
+                {% for area_row in top_areas %}
+                    <li>
+                        <span class="area-name">{{ area_row['area'] }}</span>
+                        <span class="area-count">{{ area_row['request_count'] }} request{{ 's' if area_row['request_count'] != 1 else '' }}</span>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <div class="empty-state">
+                <p>No area data yet. Top areas will appear once citizens submit pickup requests.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="all-requests-section">
+        <div class="page-header">
+            <h2>All Requests</h2>
+            <form method="get" action="{{ url_for('admin_panel') }}" class="filter-bar">
+                <label for="status-filter">Filter by Status:</label>
+                <select id="status-filter" name="status" onchange="this.form.submit()">
+                    <option value="All" {% if selected_status == 'All' %}selected{% endif %}>All</option>
+                    {% for step in status_steps %}
+                        <option value="{{ step }}" {% if selected_status == step %}selected{% endif %}>{{ step }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+            </form>
+        </div>
+
+        {% if requests %}
+            <div class="table-wrap">
+                <table class="requests-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Citizen</th>
+                            <th>Type</th>
+                            <th>Area</th>
+                            <th>Address</th>
+                            <th>Update Status &amp; Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                            <tr>
+                                <td>
+                                    <a class="link-btn" href="{{ url_for('request_detail', request_id=req['id']) }}">#{{ req['id'] }}</a>
+                                </td>
+                                <td>{{ req['citizen_name'] }}</td>
+                                <td>{{ req['waste_type'] }}</td>
+                                <td>{{ req['area'] }}</td>
+                                <td>{{ req['address'] }}</td>
+                                <td>
+                                    <form method="post" action="{{ url_for('admin_update_request', request_id=req['id']) }}" class="admin-update-form">
+                                        <input type="hidden" name="filter_status" value="{{ selected_status }}">
+                                        <select name="status" aria-label="Status for request {{ req['id'] }}">
+                                            {% for step in status_steps %}
+                                                <option value="{{ step }}" {% if req['status'] == step %}selected{% endif %}>{{ step }}</option>
+                                            {% endfor %}
+                                        </select>
+                                        <input type="text" name="admin_remark" value="{{ req['admin_remark'] or '' }}" placeholder="Admin remark">
+                                        <button type="submit" class="btn btn-sm">Save</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p><strong>No requests found.</strong></p>
+                <p>There are currently no requests matching this status filter.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
