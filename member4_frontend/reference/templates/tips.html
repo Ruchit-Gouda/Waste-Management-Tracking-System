@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Recycling Tips - Waste Management Tracking System{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <div>
+            <h1>Recycling &amp; Waste Segregation Tips</h1>
+            <p class="page-subtitle">Separate waste at the source to keep neighborhoods clean and boost recycling.</p>
+        </div>
+    </div>
+
+    <div class="tips-grid">
+        <article class="tip-card tip-green">
+            <div class="tip-header">
+                <span class="tip-badge tip-badge-green">Green Bin</span>
+                <h2>Wet Waste</h2>
+            </div>
+            <p>Biodegradable kitchen and garden waste that can be composted into nutrient-rich soil.</p>
+            <ul>
+                <li>Fruit and vegetable peels</li>
+                <li>Leftover food and coffee grounds</li>
+                <li>Eggshells, leaves, and garden trimmings</li>
+            </ul>
+        </article>
+
+        <article class="tip-card tip-blue">
+            <div class="tip-header">
+                <span class="tip-badge tip-badge-blue">Blue Bin</span>
+                <h2>Dry Waste</h2>
+            </div>
+            <p>Clean, dry, and recyclable materials. Rinse containers before placing them in the bin.</p>
+            <ul>
+                <li>Paper, newspapers, and cardboard boxes</li>
+                <li>Clean plastic bottles and containers</li>
+                <li>Glass jars, aluminum cans, and metal tins</li>
+            </ul>
+        </article>
+
+        <article class="tip-card tip-red">
+            <div class="tip-header">
+                <span class="tip-badge tip-badge-red">Red Bin</span>
+                <h2>Hazardous Waste</h2>
+            </div>
+            <p>Toxic, flammable, or sanitary items that require careful handling and separate disposal.</p>
+            <ul>
+                <li>Household chemicals, paints, and solvents</li>
+                <li>Expired medicines and medical sharps</li>
+                <li>Aerosol cans, pesticides, and used batteries</li>
+            </ul>
+        </article>
+
+        <article class="tip-card tip-ewaste">
+            <div class="tip-header">
+                <span class="tip-badge tip-badge-ewaste">Special Drop-off</span>
+                <h2>E-Waste</h2>
+            </div>
+            <p>Discarded electronics contain valuable metals and toxic parts—never mix them with regular trash.</p>
+            <ul>
+                <li>Old mobile phones, tablets, and laptops</li>
+                <li>Chargers, cables, keyboards, and routers</li>
+                <li>Small appliances, bulbs, and circuit boards</li>
+            </ul>
+        </article>
+    </div>
+{% endblock %}

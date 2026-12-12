@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Request #{{ req['id'] }} - Waste Management Tracking System{% endblock %}
+
+{% block content %}
+    <div class="page-header">
+        <h1>Request #{{ req['id'] }}</h1>
+        <span class="status-badge status-{{ req['status']|lower|replace(' ', '-') }}">
+            {{ req['status'] }}
+        </span>
+    </div>
+
+    <div class="progress-steps" aria-label="Request progress">
+        {% for step in status_steps %}
+            {% set step_idx = loop.index0 %}
+            <div class="step {% if step_idx < current_step_index %}done{% elif step_idx == current_step_index %}current{% endif %}">
+                <div class="step-dot">{{ loop.index }}</div>
+                <div class="step-label">{{ step }}</div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="detail-card">
+        <div class="detail-row">
+            <span class="detail-label">Waste Type</span>
+            <span class="detail-value">{{ req['waste_type'] }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Description</span>
+            <span class="detail-value">{{ req['description'] or '—' }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Address</span>
+            <span class="detail-value">{{ req['address'] }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Area</span>
+            <span class="detail-value">{{ req['area'] }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Preferred Date</span>
+            <span class="detail-value">{{ req['preferred_date'] or 'Not specified' }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Submitted By</span>
+            <span class="detail-value">{{ req['user_name'] }} ({{ req['user_email'] }})</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Admin Remark</span>
+            <span class="detail-value">{{ req['admin_remark'] or 'No remark yet.' }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Created At</span>
+            <span class="detail-value">{{ req['created_at'] }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Last Updated</span>
+            <span class="detail-value">{{ req['updated_at'] }}</span>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        {% if session.get('role') == 'admin' %}
+            <a class="btn" href="{{ url_for('admin_panel') }}">Back to Admin Panel</a>
+        {% endif %}
+        <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+        {% if req['user_id'] == session.get('user_id') and req['status'] == 'Pending' %}
+            <form method="post" action="{{ url_for('cancel_request', request_id=req['id']) }}" class="inline-form">
+                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to cancel this request?');">Cancel Request</button>
+            </form>
+        {% endif %}
+    </div>
+{% endblock %}
